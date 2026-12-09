@@ -1,0 +1,36 @@
+name: ChaosLab CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  octave:
+    runs-on: ubuntu-24.04
+    container: public.ecr.aws/ubuntu/ubuntu@sha256:51c73e2050b35e6f280a3dc97094b0f511ff56ae62f1cf008e3796626555ac89
+    env:
+      LC_ALL: C.UTF-8
+      QT_X11_NO_MITSHM: '1'
+    steps:
+      - name: Install and record dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates git make octave gnuplot-nox ghostscript fonts-freefont-otf xvfb xauth libgl1-mesa-dri
+          cat /etc/os-release
+          apt-cache policy octave
+          octave-cli --version
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Numerical tests
+        run: make test
+      - name: Headless plotting
+        run: make test-graphics
+      - name: Qt workbench
+        run: make test-gui
+      - name: Extended Lorenz baseline
+        if: github.event_name == 'workflow_dispatch'
+        run: make test-long

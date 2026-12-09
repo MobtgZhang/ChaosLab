@@ -1,0 +1,35 @@
+function test_bifurcation()
+  values = [2.8,3.2,3.5,4];
+  config = struct('n_iter',2500,'n_transient',2000);
+  scan = parameter_scan('logistic_map',config,1,values,400);
+  assert(isequaln(scan.periods,[1,2,4,NaN]));
+  assert(scan.lyapunov(4),log(2),0.06);
+  assert(all(scan.lyapunov(1:3)<0));
+  scalar = model_registry('logistic_map');
+  scalar.vectorized_scan = false;
+  reference = parameter_scan(scalar,config,1,values,400);
+  assert(scan.states,reference.states,1e-14);
+  assert(scan.lyapunov,reference.lyapunov,1e-13);
+  result = feigenbaum(8);
+  assert(result.critical(1:5),[3;1+sqrt(6);3.544090;3.564407;3.568759],1e-6);
+  assert(result.ratios(end),4.669201609,1e-3);
+  assert(result.critical_ratios(end),4.669201609,1e-3);
+  branch = continuation('logistic_map',struct('x0',0.65),1,2.5:0.05:3.15);
+  assert(all(strcmp(branch.status,'success')));
+  assert(branch.states,1-1./branch.parameters,1e-9);
+  branch = continuation('logistic_map',struct('x0',0.51),1,3.2:0.02:3.42,2);
+  assert(all(strcmp(branch.status,'success')));
+  assert(all(abs(branch.eigenvalues)<1));
+  varying = bifurcation_map('henon_map',struct('n_iter',30,'n_transient',5),[1,2],[0.9,1.1],[0.1,0.2],@(r) mean(r.states(:,1)));
+  assert(isequal(size(varying.values),[2,2]) && all(isfinite(varying.values(:))));
+  section = poincare_section(struct('time',(0:6)','states',[-1;0;1;0;-2;2;3]),@(t,x) x,1);
+  assert(section.time,[1;4.5],1e-14);
+  assert(section.states,[0;0],1e-14);
+  assert(return_map(section),[0,0]);
+  tangent = poincare_section(struct('time',(0:6)','states',[1;0;1;0;0;-1;0]),@(t,x) x,0);
+  assert(tangent.time,[3;6],1e-14);
+  strobed = poincare_section(struct('time',[0;1;2],'states',[0,0;1,2;2,4]),0.75);
+  assert(strobed.states,[0.75,1.5;1.5,3],1e-14);
+  basins = basin_attraction('henon_map',struct('n_iter',20,'n_transient',5),[0,0.1],[0,0.1],@(r) sign(r.states(end,1)));
+  assert(isequal(size(basins.labels),[2,2]) && all(isfinite(basins.labels(:))));
+end
