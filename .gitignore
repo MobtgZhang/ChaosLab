@@ -1,0 +1,9 @@
+/push.sh
+/.plans/
+/ChaosLab.md
+/gallery/**/*.png
+/gallery/**/*.gif
+/gallery/**/*.mp4
+/gallery/**/*.pdf
+/gallery/**/*.svg
+/octave-workspace

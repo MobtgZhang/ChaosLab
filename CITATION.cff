@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use ChaosLab in your work, please cite this software."
+title: ChaosLab
+type: software
+authors:
+  - family-names: Zhang
+    given-names: Geng
+version: 0.1.0
+license: MIT
+repository-code: https://github.com/MobtgZhang/ChaosLab
+abstract: "GNU Octave laboratory for simulating, analyzing, and visualizing nonlinear dynamical systems."
+keywords:
+  - nonlinear dynamics
+  - scientific computing
+  - chaos theory
+  - GNU Octave
